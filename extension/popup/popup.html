@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SGraph Key Vault</title>
+    <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+    <div id="app">
+        <header>
+            <h1>SGraph Key Vault</h1>
+            <div id="status-indicator" class="status-dot"></div>
+        </header>
+
+        <!-- Locked state -->
+        <div id="locked-view" class="view">
+            <div id="no-bundle-msg" class="message" style="display:none;">
+                <p>No key bundle found. Create one to get started.</p>
+                <input type="password" id="create-passphrase" placeholder="Choose a passphrase" autocomplete="new-password">
+                <input type="password" id="create-passphrase-confirm" placeholder="Confirm passphrase" autocomplete="new-password">
+                <button id="create-btn">Create Bundle</button>
+            </div>
+            <div id="unlock-msg" class="message">
+                <p>Vault is locked. Enter your passphrase to unlock.</p>
+                <input type="password" id="unlock-passphrase" placeholder="Passphrase" autocomplete="current-password">
+                <button id="unlock-btn">Unlock</button>
+            </div>
+            <div id="error-msg" class="error" style="display:none;"></div>
+        </div>
+
+        <!-- Unlocked state -->
+        <div id="unlocked-view" class="view" style="display:none;">
+            <div class="posture-section">
+                <span class="traffic-light" id="traffic-light"></span>
+                <span id="posture-label">Security: Green</span>
+            </div>
+
+            <div class="vault-list">
+                <h2>Vaults / Rooms</h2>
+                <ul id="room-list"></ul>
+                <p id="empty-rooms" class="subtle">No rooms added yet.</p>
+            </div>
+
+            <div class="actions">
+                <button id="lock-btn">Lock</button>
+            </div>
+        </div>
+    </div>
+    <script src="popup.js"></script>
+</body>
+</html>

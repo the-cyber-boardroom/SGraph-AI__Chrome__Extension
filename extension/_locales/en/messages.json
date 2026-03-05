@@ -1,0 +1,10 @@
+{
+    "extensionName": {
+        "message": "SGraph Key Vault",
+        "description": "Extension display name"
+    },
+    "extensionDescription": {
+        "message": "Encrypted key management for SGraph vaults. Zero-knowledge -- keys never leave your device.",
+        "description": "Extension description"
+    }
+}
