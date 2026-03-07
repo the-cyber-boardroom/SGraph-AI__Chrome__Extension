@@ -1,0 +1,77 @@
+name: CI Pipeline (Base)
+
+on:
+  workflow_call:
+    inputs:
+      git_branch:
+        required: true
+        type: string
+      release_type:
+        required: false
+        type: string
+        default: ""
+      should_increment_tag:
+        required: false
+        type: boolean
+        default: false
+
+jobs:
+  run-tests:
+    name: "Run Unit Tests"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run crypto tests
+        run: |
+          echo "=== Vault Crypto Tests ==="
+          node tests/unit/crypto/test-vault-crypto.js
+
+          echo "=== Bundle Crypto Tests ==="
+          node tests/unit/crypto/test-bundle-crypto.js
+
+          echo "=== Identity Crypto Tests ==="
+          node tests/unit/crypto/test-identity-crypto.js
+
+      - name: Run storage tests
+        run: |
+          echo "=== Bundle Store Tests ==="
+          node tests/unit/storage/test-bundle-store.js
+
+      - name: Run key management tests
+        run: |
+          echo "=== Key Manager Tests ==="
+          node tests/unit/keys/test-key-manager.js
+
+      - name: Validate manifest.json
+        run: |
+          node -e "
+            const fs = require('fs');
+            const manifest = JSON.parse(fs.readFileSync('extension/manifest.json', 'utf8'));
+            console.log('Manifest version:', manifest.manifest_version);
+            console.log('Extension name:', manifest.name);
+            console.log('Extension version:', manifest.version);
+            if (manifest.manifest_version !== 3) {
+              console.error('ERROR: Must be Manifest V3');
+              process.exit(1);
+            }
+            console.log('Manifest validation passed');
+          "
+
+  increment-tag:
+    name: Increment Tag
+    runs-on: ubuntu-latest
+    needs: [run-tests]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Increment Tag
+        if: inputs.should_increment_tag
+        uses: owasp-sbot/OSBot-GitHub-Actions/.github/actions/git__increment-tag@dev
+        with:
+          release_type: ${{ inputs.release_type }}
